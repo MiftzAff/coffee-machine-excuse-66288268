@@ -1,47 +1,62 @@
-"""The Funniest One-Line Excuse Your Coffee Machine Gave for Being Slow on Monday.
+"""The Funniest One-Line Excuse Your Coffee Machine Gave for Being Slow.
 
-Entry for the make.fun bounty: the machine is not slow, it is extracting —
-and its delay is the last thing shielding you from Monday. The joke pairs a
-barista's precision ("extracting", not dawdling) with that extraction-shield
-twist: the slow shot is framed as protection, so finishing it hands Monday
-back to you. Output is exactly that one line (plus a trailing newline),
-written as UTF-8 to entry.txt under MAKEFUN_OUTPUT_DIR (default /output).
+The machine refuses the charge. It is not slow, it is extracting —
+a barista's word, chosen on purpose, because dawdling can be argued
+with and extraction cannot. Then the excuse turns: the unfinished
+shot is the last thing standing between you and Monday, so the
+delay is protection, and the second the shot finishes, Monday
+becomes your problem again. That hand-back is the punchline, and
+it lands on the final word.
+
+Writes exactly that one line, UTF-8 with a trailing newline, to
+entry.txt in the output directory (/output by default, or
+$MAKEFUN_OUTPUT_DIR when set). The line stays a single line of at
+most 160 characters.
 """
 
 import os
-from pathlib import Path
+import sys
+
+MAX_CHARS = 160
+OUTPUT_FILENAME = "entry.txt"
+DEFAULT_OUTPUT_DIR = "/output"
 
 LINE = (
     "I'm not slow — I'm extracting. "
     "The second this shot finishes, Monday becomes your problem."
 )
-MAX_CHARS = 160
-DEFAULT_OUTPUT_DIR = Path("/output")
-OUTPUT_FILENAME = "entry.txt"
 
 
-# The printed line stays a single sentence on purpose: it is the whole
-# entry, so any extractor that lifts one sentence still gets it intact.
 def validated_line() -> str:
-    """Return LINE after checking it is one non-empty line within the cap."""
+    """Return the excuse after checking caps and both joke beats.
+
+    Beat one is the denial up front; beat two is Monday handed
+    back at the end. Both are checked so an edit cannot quietly
+    blunt either end of the line.
+    """
     line = LINE.strip()
-    assert line, "entry line must not be empty"
-    assert "\n" not in line, "entry must be one line"
-    assert len(line) <= MAX_CHARS, "entry line exceeds the character limit"
+    assert line, "excuse line must not be empty"
+    assert "\n" not in line, "excuse must be one line"
+    assert len(line) <= MAX_CHARS, "excuse line exceeds the cap"
+    assert line.startswith("I'm not slow"), "denial must open the line"
+    assert line.endswith("your problem."), "Monday must close the line"
     return line
 
 
-def main() -> None:
-    """Write the single-line excuse as UTF-8 (default /output/entry.txt)."""
+def output_path() -> str:
+    """Resolve entry.txt under MAKEFUN_OUTPUT_DIR or /output."""
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", DEFAULT_OUTPUT_DIR)
+    os.makedirs(output_dir, exist_ok=True)
+    return os.path.join(output_dir, OUTPUT_FILENAME)
+
+
+def main() -> int:
+    """Write the one-line excuse as UTF-8 and report success."""
     line = validated_line()
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", DEFAULT_OUTPUT_DIR))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / OUTPUT_FILENAME
-    with output_path.open("w", encoding="utf-8", newline="\n") as handle:
+    with open(output_path(), "w", encoding="utf-8", newline="\n") as handle:
         handle.write(line + "\n")
+    return 0
 
 
-# Running the module writes that single line, unchanged, to the
-# output file under MAKEFUN_OUTPUT_DIR.
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
