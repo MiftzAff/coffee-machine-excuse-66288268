@@ -1,6 +1,6 @@
 """The Funniest One-Line Excuse Your Coffee Machine Gave for Being Slow.
 
-The machine refuses the charge. It is not slow, it is extracting —
+The machine refuses the charge outright. It is not slow, it is extracting —
 a barista's word, chosen on purpose, because dawdling can be argued
 with and extraction cannot. Then the excuse turns: the unfinished
 shot is the last thing standing between you and Monday, so the
